@@ -1,0 +1,485 @@
+
+
+<!DOCTYPE html>
+
+<html lang="ru">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Arves Crypto</title>
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+<style>
+
+* {
+
+    box-sizing: border-box;
+
+}
+
+body {
+
+    margin: 0;
+
+    font-family: -apple-system, Arial, sans-serif;
+
+    color: #eef3ff;
+
+    background: radial-gradient(
+
+        ellipse at top,
+
+        #203c60,
+
+        #080d19 65%
+
+    );
+
+    background-attachment: fixed;
+
+    min-height: 100vh;
+
+}
+
+#coins {
+
+    padding: 18px 12px 100px;
+
+}
+
+.coin {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 9px;
+
+    padding: 14px 10px;
+
+    margin-bottom: 10px;
+
+    background: rgba(19,30,48,.85);
+
+    border: 1px solid rgba(120,160,220,.15);
+
+    border-radius: 16px;
+
+    box-shadow: 0 4px 18px rgba(0,0,0,.15);
+
+}
+
+.logo {
+
+    width: 34px;
+
+    height: 34px;
+
+    border-radius: 50%;
+
+}
+
+.symbol {
+
+    width: 38px;
+
+    font-size: 12px;
+
+    font-weight: 600;
+
+}
+
+.graph {
+
+    flex: 1;
+
+    min-width: 60px;
+
+}
+
+.price {
+
+    min-width: 82px;
+
+    text-align: right;
+
+    font-size: 13px;
+
+    font-weight: 600;
+
+    font-variant-numeric: tabular-nums;
+
+}
+
+.percent {
+
+    font-size: 11px;
+
+    margin-top: 5px;
+
+}
+
+.back {
+
+    position: fixed;
+
+    bottom: 0;
+
+    width: 100%;
+
+    padding: 14px 16px;
+
+    padding-bottom: max(22px, env(safe-area-inset-bottom));
+
+    background: rgba(8,13,25,.95);
+
+    backdrop-filter: blur(15px);
+
+}
+
+button {
+
+    width: 100%;
+
+    padding: 15px;
+
+    border: 1px solid #304662;
+
+    border-radius: 14px;
+
+    background: linear-gradient(
+
+        135deg, #243b58, #162338
+
+    );
+
+    color: white;
+
+    font-size: 15px;
+
+    cursor: pointer;
+
+}
+
+#status {
+
+    position: fixed;
+
+    top: 6px;
+
+    width: 100%;
+
+    text-align: center;
+
+    font-size: 10px;
+
+    color: #899ab4;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div id="coins"></div>
+
+<div id="status">Загрузка...</div>
+
+<div class="back">
+
+    <button onclick="goBack()">‹ Назад</button>
+
+</div>
+
+<script>
+
+const tg = window.Telegram?.WebApp;
+
+tg?.ready();
+
+tg?.expand();
+
+const ids = [
+
+    "bitcoin",
+
+    "ethereum",
+
+    "solana",
+
+    "tether",
+
+    "ripple",
+
+    "binancecoin",
+
+    "dogecoin",
+
+    "cardano",
+
+    "the-open-network",
+
+    "avalanche-2"
+
+];
+
+function goBack() {
+
+    if (tg?.initData) {
+
+        tg.close();
+
+    } else {
+
+        history.back();
+
+    }
+
+}
+
+function fmt(n) {
+
+    if (!Number.isFinite(n)) return "—";
+
+    return n.toLocaleString("en-US", {
+
+        maximumFractionDigits: n < 1 ? 6 : 2
+
+    });
+
+}
+
+function graph(values, color, id) {
+
+    if (!values || values.length < 2) return "";
+
+    const min = Math.min(...values);
+
+    const max = Math.max(...values);
+
+    const range = max - min || 1;
+
+    const points = values.map((v, i) => {
+
+        const x = i / (values.length - 1) * 120;
+
+        const y = max === min
+
+            ? 29
+
+            : 44 - (v - min) / range * 30;
+
+        return `${x},${y}`;
+
+    }).join(" ");
+
+    return `
+
+    <svg viewBox="0 0 125 58" width="100%">
+
+        <defs>
+
+            <linearGradient id="g-${id}"
+
+                x1="0%" y1="0%"
+
+                x2="0%" y2="100%">
+
+                <stop offset="0%"
+
+                    stop-color="${color}"
+
+                    stop-opacity=".22"/>
+
+                <stop offset="100%"
+
+                    stop-color="${color}"
+
+                    stop-opacity="0"/>
+
+            </linearGradient>
+
+        </defs>
+
+        <text x="123" y="9"
+
+            text-anchor="end"
+
+            fill="#899ab4"
+
+            font-size="8">
+
+            ${fmt(max)}
+
+        </text>
+
+        <text x="0" y="56"
+
+            fill="#899ab4"
+
+            font-size="8">
+
+            ${fmt(min)}
+
+        </text>
+
+        <path d="M0 14 H125 M0 44 H125"
+
+            stroke="#899ab4"
+
+            stroke-dasharray="2 4"
+
+            opacity=".18"/>
+
+        <polygon
+
+            points="0,45 ${points} 120,45"
+
+            fill="url(#g-${id})"/>
+
+        <polyline
+
+            points="${points}"
+
+            fill="none"
+
+            stroke="${color}"
+
+            stroke-width="1.6"
+
+            stroke-linecap="round"
+
+            stroke-linejoin="round"/>
+
+    </svg>`;
+
+}
+
+async function update() {
+
+    const status = document.getElementById("status");
+
+    try {
+
+        const url =
+
+            "https://api.coingecko.com/api/v3/coins/markets"
+
+            + "?vs_currency=usd"
+
+            + "&ids=" + ids.join(",")
+
+            + "&sparkline=true"
+
+            + "&price_change_percentage=24h";
+
+        const response = await fetch(url);
+
+        if (!response.ok) {
+
+            throw new Error("API unavailable");
+
+        }
+
+        const data = await response.json();
+
+        document.getElementById("coins").innerHTML =
+
+            ids.map(id => {
+
+                const c = data.find(x => x.id === id);
+
+                if (!c) return "";
+
+                const change =
+
+                    c.price_change_percentage_24h;
+
+                const color = change == null
+
+                    ? "#899ab4"
+
+                    : change >= 0
+
+                        ? "#38d9a0"
+
+                        : "#ff647c";
+
+                const percent = change == null
+
+                    ? "—"
+
+                    : `${change >= 0 ? "+" : ""}${change.toFixed(2)}%`;
+
+                const values =
+
+                    c.sparkline_in_7d?.price?.slice(-25);
+
+                return `
+
+                <div class="coin">
+
+                    <img class="logo"
+
+                        src="${c.image}"
+
+                        alt="${c.symbol}">
+
+                    <div class="symbol">
+
+                        ${c.symbol.toUpperCase()}
+
+                    </div>
+
+                    <div class="graph">
+
+                        ${graph(values, color, id)}
+
+                    </div>
+
+                    <div class="price">
+
+                        $${fmt(c.current_price)}
+
+                        <div class="percent"
+
+                            style="color:${color}">
+
+                            ${percent}
+
+                        </div>
+
+                    </div>
+
+                </div>`;
+
+            }).join("");
+
+        status.textContent = "";
+
+    } catch (error) {
+
+        status.textContent =
+
+            "Обновление недоступно";
+
+    }
+
+}
+
+update();
+
+setInterval(update, 60000);
+
+</script>
+
+</body>
+
+</html>
