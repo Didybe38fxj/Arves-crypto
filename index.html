@@ -1,1413 +1,162 @@
-
-
 <!DOCTYPE html>
-
 <html lang="ru">
-
 <head>
-
 <meta charset="UTF-8">
-
-<meta name="viewport" content="width=device-width, initial-scale=1">
-
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Arves Crypto</title>
-
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-
 <style>
-
-* { box-sizing: border-box; }
-
-body {
-
-    margin: 0;
-
-    font-family: -apple-system, Arial, sans-serif;
-
-    color: #eef3ff;
-
-    background: radial-gradient(ellipse at top, #203c60, #080d19 65%);
-
-    background-attachment: fixed;
-
-    min-height: 100vh;
-
-}
-
-#coins { padding: 18px 12px 100px; }
-
-.coin {
-
-    display: flex;
-
-    align-items: center;
-
-    gap: 9px;
-
-    padding: 14px 10px;
-
-    margin-bottom: 10px;
-
-    background: rgba(19,30,48,.85);
-
-    border: 1px solid rgba(120,160,220,.15);
-
-    border-radius: 16px;
-
-    box-shadow: 0 4px 18px rgba(0,0,0,.15);
-
-    cursor: pointer;
-
-    transition: transform .18s;
-
-}
-
-.coin:active { transform: scale(.98); }
-
-.logo {
-
-    width: 34px;
-
-    height: 34px;
-
-    border-radius: 50%;
-
-}
-
-.symbol {
-
-    width: 38px;
-
-    font-size: 12px;
-
-    font-weight: 600;
-
-}
-
-.graph {
-
-    flex: 1;
-
-    min-width: 60px;
-
-}
-
-.price {
-
-    min-width: 82px;
-
-    text-align: right;
-
-    font-size: 13px;
-
-    font-weight: 600;
-
-    font-variant-numeric: tabular-nums;
-
-}
-
-.percent {
-
-    font-size: 11px;
-
-    margin-top: 5px;
-
-}
-
-.back {
-
-    position: fixed;
-
-    bottom: 0;
-
-    width: 100%;
-
-    padding: 14px 16px;
-
-    padding-bottom: max(22px, env(safe-area-inset-bottom));
-
-    background: rgba(8,13,25,.95);
-
-    backdrop-filter: blur(15px);
-
-}
-
-button {
-
-    width: 100%;
-
-    padding: 15px;
-
-    border: 1px solid #304662;
-
-    border-radius: 14px;
-
-    background: linear-gradient(135deg,#243b58,#162338);
-
-    color: white;
-
-    font-size: 15px;
-
-    cursor: pointer;
-
-}
-
-#status {
-
-    position: fixed;
-
-    top: 6px;
-
-    width: 100%;
-
-    text-align: center;
-
-    font-size: 10px;
-
-    color: #899ab4;
-
-}
-
-#detail {
-
-    display: none;
-
-    position: fixed;
-
-    inset: 0;
-
-    z-index: 100;
-
-    overflow-y: auto;
-
-    background: radial-gradient(
-
-        ellipse at top,
-
-        #192735,
-
-        #0c1016 55%
-
-    );
-
-    padding: 24px 18px max(40px, env(safe-area-inset-bottom));
-
-}
-
-#detail.open {
-
-    display: block;
-
-    animation: appear .25s ease-out;
-
-}
-
-@keyframes appear {
-
-    from { opacity: 0; transform: translateY(12px); }
-
-    to { opacity: 1; transform: translateY(0); }
-
-}
-
-.detail-header {
-
-    display: flex;
-
-    align-items: center;
-
-    gap: 12px;
-
-}
-
-.detail-back {
-
-    width: 38px;
-
-    height: 38px;
-
-    padding: 0;
-
-    border: 0;
-
-    background: rgba(255,255,255,.05);
-
-    font-size: 28px;
-
-    color: #a3adbb;
-
-}
-
-.detail-logo {
-
-    width: 44px;
-
-    height: 44px;
-
-    border-radius: 50%;
-
-}
-
-.detail-name {
-
-    font-size: 21px;
-
-    font-weight: 600;
-
-}
-
-.detail-symbol {
-
-    color: #8793a3;
-
-    font-size: 12px;
-
-    margin-top: 3px;
-
-}
-
-.detail-price {
-
-    margin-top: 34px;
-
-    font-size: clamp(28px, 8vw, 38px);
-
-    font-weight: 600;
-
-    letter-spacing: -1px;
-
-    font-variant-numeric: tabular-nums;
-
-}
-
-.detail-change {
-
-    font-size: 14px;
-
-    margin-top: 8px;
-
-}
-
-#chart {
-
-    position: relative;
-
-    width: 100%;
-
-    min-height: 220px;
-
-    margin: 24px 0 10px;
-
-    display: flex;
-
-    align-items: center;
-
-    justify-content: center;
-
-    touch-action: pan-y;
-
-}
-
-#chart svg {
-
-    display: block;
-
-    width: 100%;
-
-    overflow: visible;
-
-}
-
-.chart-status {
-
-    color: #8793a3;
-
-    font-size: 13px;
-
-    text-align: center;
-
-}
-
-.chart-line {
-
-    stroke-dasharray: 1;
-
-    stroke-dashoffset: 1;
-
-    animation: draw .85s ease forwards;
-
-}
-
-@keyframes draw {
-
-    to { stroke-dashoffset: 0; }
-
-}
-
-.chart-area {
-
-    animation: fade .9s ease;
-
-}
-
-@keyframes fade {
-
-    from { opacity: 0; }
-
-    to { opacity: 1; }
-
-}
-
-.pulse {
-
-    transform-box: fill-box;
-
-    transform-origin: center;
-
-    animation: pulse 2s infinite;
-
-}
-
-@keyframes pulse {
-
-    0%,100% { opacity: .10; transform: scale(1); }
-
-    50% { opacity: .28; transform: scale(1.35); }
-
-}
-
-.periods {
-
-    display: flex;
-
-    gap: 5px;
-
-    margin-bottom: 25px;
-
-}
-
-.period {
-
-    flex: 1;
-
-    width: auto;
-
-    padding: 12px 0;
-
-    background: transparent;
-
-    border: 1px solid transparent;
-
-    border-radius: 10px;
-
-    color: #8793a3;
-
-    font-size: 13px;
-
-    font-weight: 600;
-
-    transition: .2s;
-
-}
-
-.period.active {
-
-    background: rgba(41,224,173,.09);
-
-    border-color: rgba(41,224,173,.12);
-
-    color: #35d5a0;
-
-}
-
-.stats {
-
-    display: grid;
-
-    grid-template-columns: 1fr 1fr;
-
-    gap: 10px;
-
-    border-top: 1px solid #222a33;
-
-    padding-top: 20px;
-
-}
-
-.stat {
-
-    background: #151b23;
-
-    border: 1px solid rgba(255,255,255,.025);
-
-    border-radius: 14px;
-
-    padding: 16px 12px;
-
-}
-
-.stat-label {
-
-    color: #8793a3;
-
-    font-size: 11px;
-
-    margin-bottom: 9px;
-
-}
-
-.stat-value {
-
-    font-size: 16px;
-
-    font-weight: 600;
-
-    font-variant-numeric: tabular-nums;
-
-}
-
-.updated {
-
-    display: flex;
-
-    align-items: center;
-
-    justify-content: center;
-
-    gap: 7px;
-
-    color: #697786;
-
-    font-size: 11px;
-
-    margin-top: 24px;
-
-}
-
-.dot {
-
-    width: 6px;
-
-    height: 6px;
-
-    border-radius: 50%;
-
-    background: #29e0ad;
-
-    box-shadow: 0 0 9px #29e0ad;
-
-}
-
-@media (prefers-reduced-motion: reduce) {
-
-    * { animation: none !important; }
-
-    .chart-line { stroke-dashoffset: 0; }
-
-}
-
+*{box-sizing:border-box} [hidden]{display:none!important}
+body{margin:0;color:#eef3ff;font-family:-apple-system,Arial,sans-serif;background:radial-gradient(ellipse at top,#203c60,#080d19 65%) fixed;min-height:100vh}
+button,input,select{font:inherit} button{cursor:pointer;color:inherit;border:0}
+#coins{padding:18px 12px 115px}.coin{display:flex;align-items:center;gap:9px;padding:14px 10px;margin-bottom:10px;background:#131e30d9;border:1px solid #78a0dc26;border-radius:16px;box-shadow:0 4px 18px #0002;cursor:pointer;transition:transform .18s}.coin:active{transform:scale(.98)}
+.logo{width:34px;height:34px;border-radius:50%}.symbol{width:38px;font-size:12px;font-weight:600}.graph{flex:1;min-width:60px}.price{min-width:82px;text-align:right;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}.percent{font-size:11px;margin-top:5px}
+#status{position:fixed;top:4px;width:100%;text-align:center;font-size:10px;color:#899ab4}
+.nav{position:fixed;bottom:0;left:0;right:0;z-index:20;display:flex;align-items:center;justify-content:space-around;gap:3px;padding:9px 8px max(15px,env(safe-area-inset-bottom));background:#080d19f7;backdrop-filter:blur(20px);border-top:1px solid #202c3b}.nav-btn{flex:1;min-width:0;background:transparent;color:#8793a3;font-size:10px;border-radius:10px;padding:9px 2px;display:flex;flex-direction:column;align-items:center;gap:5px}.nav-btn.active{color:#35d5a0;background:#35d5a00f}.nav-btn svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.exit{background:transparent;color:#8793a3;font-size:25px;padding:5px;width:24px}
+.page{padding:24px 14px 115px;animation:appear .25s ease}h2{font-size:23px;font-weight:600;margin:0 0 20px}h3{font-size:17px;font-weight:600;margin:24px 0 12px}.panel,.article{background:#151d29;border:1px solid #78a0dc1f;border-radius:16px;padding:17px;margin-bottom:12px}.label,.muted{font-size:12px;color:#8793a3;line-height:1.5}.label{margin-bottom:9px}.value{font-size:23px;font-weight:600;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid .panel{margin:0;padding:14px}.grid .value{font-size:19px}.green{color:#35d5a0}
+.heatmap{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.heat{min-height:75px;border-radius:9px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;font-size:15px;font-weight:600}.heat span{font-size:12px;font-weight:400}
+.input-row{display:flex;align-items:center;gap:10px}.amount{width:100%;min-width:0;background:#101721;color:#eef3ff;border:1px solid #273441;border-radius:12px;padding:13px;outline:none;font-size:24px}select{background:#253143;color:#eef3ff;border:1px solid #304052;border-radius:12px;padding:12px;font-size:15px}.swap{display:block;width:44px;height:44px;margin:16px auto;border-radius:14px;background:#1b3630;color:#35d5a0;font-size:23px}
+.filters,.periods{display:flex;gap:6px;margin-bottom:16px}.filters button,.period{flex:1;padding:11px 3px;background:#151d29;color:#8793a3;border:1px solid #263342;border-radius:10px;font-size:12px}.filters button.active,.period.active{background:#1b3630;color:#35d5a0;border-color:#294940}
+.article{display:block;color:#eef3ff;text-decoration:none}.article-top,.article-bottom{display:flex;justify-content:space-between;gap:10px;color:#8793a3;font-size:11px}.article-title{font-size:15px;line-height:1.5;margin:12px 0;font-weight:500}.retry{padding:11px 18px;background:#243b58;border-radius:10px;margin-top:12px}
+#detail{position:fixed;inset:0;z-index:100;overflow-y:auto;background:radial-gradient(ellipse at top,#192735,#0c1016 55%);padding:24px 18px 40px;animation:appear .25s ease}.detail-header{display:flex;align-items:center;gap:12px}.detail-back{width:38px;height:38px;background:#ffffff0d;border-radius:10px;font-size:28px;color:#a3adbb}.detail-logo{width:44px;height:44px;border-radius:50%}.detail-name{font-size:21px;font-weight:600}.detail-symbol{color:#8793a3;font-size:12px;margin-top:3px}.detail-price{margin-top:34px;font-size:clamp(28px,8vw,38px);font-weight:600;letter-spacing:-1px}.detail-change{font-size:14px;margin-top:8px}
+#chart{width:100%;min-height:220px;margin:24px 0 10px;display:flex;align-items:center;justify-content:center;touch-action:pan-y}#chart svg{display:block;width:100%}.chart-line{stroke-dasharray:1;stroke-dashoffset:1;animation:draw .85s forwards}.pulse{transform-box:fill-box;transform-origin:center;animation:pulse 2s infinite}.periods{margin-bottom:25px}.period{background:transparent;border-color:transparent;font-size:13px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;border-top:1px solid #222a33;padding-top:20px}.stat{padding:16px 12px;background:#151b23;border-radius:14px}.stat-value{font-size:16px;font-weight:600}.updated{display:flex;justify-content:center;align-items:center;gap:7px;margin-top:24px;color:#697786;font-size:11px}.dot{width:6px;height:6px;border-radius:50%;background:#29e0ad;box-shadow:0 0 9px #29e0ad}
+@keyframes appear{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}@keyframes draw{to{stroke-dashoffset:0}}@keyframes pulse{0%,100%{opacity:.1;transform:scale(1)}50%{opacity:.28;transform:scale(1.35)}}@media(prefers-reduced-motion:reduce){*{animation:none!important}.chart-line{stroke-dashoffset:0}}
 </style>
-
 </head>
-
 <body>
-
 <div id="coins"></div>
-
 <div id="status">Загрузка...</div>
 
-<div class="back">
-
-    <button onclick="goBack()">‹ Назад</button>
-
+<section id="analytics" class="page" hidden>
+<h2>Аналитика</h2>
+<div class="panel"><div class="label">Индекс страха и жадности</div><div id="fear" class="muted">Загрузка...</div><div class="muted" style="text-align:center;margin-top:12px">Alternative.me</div></div>
+<div class="grid">
+<div class="panel"><div class="label">Капитализация</div><div class="value" id="cap">—</div></div>
+<div class="panel"><div class="label">Объём 24H</div><div class="value" id="volume">—</div></div>
+<div class="panel"><div class="label">Доминирование BTC</div><div class="value" id="dominance">—</div></div>
+<div class="panel"><div class="label">Изменение рынка</div><div class="value" id="market-change">—</div></div>
 </div>
+<h3>Тепловая карта · 24H</h3><div id="heatmap" class="heatmap"></div>
+</section>
 
-<section id="detail" aria-label="График криптовалюты">
+<section id="converter" class="page" hidden>
+<h2>Конвертер</h2>
+<div class="panel">
+<div class="label">Сумма</div><div class="input-row"><input id="amount" class="amount" type="number" min="0" step="any" inputmode="decimal" value="100"><select id="from" aria-label="Исходная валюта"></select></div>
+<button class="swap" onclick="swap()" aria-label="Поменять валюты">⇅</button>
+<div class="label">Эквивалент</div><div class="input-row" style="justify-content:space-between"><div class="value green" id="result">—</div><select id="to" aria-label="Целевая валюта"></select></div>
+</div>
+<div class="panel"><div class="label">Курс</div><div class="green" id="rate">—</div><div class="muted" id="fiat-date" style="margin-top:8px"></div></div>
+</section>
 
-    <div class="detail-header">
+<section id="news" class="page" hidden>
+<h2>Новости</h2>
+<div class="filters"><button class="active" data-filter="ALL" onclick="filterNews('ALL')">Все</button><button data-filter="BTC" onclick="filterNews('BTC')">BTC</button><button data-filter="ETH" onclick="filterNews('ETH')">ETH</button><button data-filter="TON" onclick="filterNews('TON')">TON</button></div>
+<div id="news-list" class="muted">Загрузка...</div>
+</section>
 
-        <button class="detail-back"
+<nav class="nav">
+<button class="exit" onclick="goBack()" aria-label="Назад">‹</button>
+<button class="nav-btn active" data-tab="market" onclick="showTab('market')"><svg viewBox="0 0 24 24"><path d="M3 17 L8 11 L12 15 L20 5 M15 5 H20 V10"/></svg>Рынок</button>
+<button class="nav-btn" data-tab="analytics" onclick="showTab('analytics')"><svg viewBox="0 0 24 24"><path d="M12 3 V12 H21 A9 9 0 1 1 12 3 Z M15 3 V9 H21 A7 7 0 0 0 15 3 Z"/></svg>Аналитика</button>
+<button class="nav-btn" data-tab="converter" onclick="showTab('converter')"><svg viewBox="0 0 24 24"><path d="M3 7 H21 M16 2 L21 7 L16 12 M21 17 H3 M8 12 L3 17 L8 22"/></svg>Конвертер</button>
+<button class="nav-btn" data-tab="news" onclick="showTab('news')"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7 H16 M8 11 H16 M8 15 H14"/></svg>Новости</button>
+</nav>
 
-            onclick="closeDetail()" aria-label="Назад">‹</button>
-
-        <img id="detail-logo" class="detail-logo" alt="">
-
-        <div>
-
-            <div id="detail-name" class="detail-name"></div>
-
-            <div id="detail-symbol" class="detail-symbol"></div>
-
-        </div>
-
-    </div>
-
-    <div id="detail-price" class="detail-price">—</div>
-
-    <div id="detail-change" class="detail-change">—</div>
-
-    <div id="chart"></div>
-
-    <div class="periods">
-
-        <button class="period" data-period="1H"
-
-            onclick="loadChart('1H')">1H</button>
-
-        <button class="period active" data-period="24H"
-
-            onclick="loadChart('24H')">24H</button>
-
-        <button class="period" data-period="7D"
-
-            onclick="loadChart('7D')">7D</button>
-
-        <button class="period" data-period="30D"
-
-            onclick="loadChart('30D')">30D</button>
-
-        <button class="period" data-period="1Y"
-
-            onclick="loadChart('1Y')">1Y</button>
-
-    </div>
-
-    <div class="stats">
-
-        <div class="stat">
-
-            <div class="stat-label">Максимум 24H</div>
-
-            <div id="high" class="stat-value">—</div>
-
-        </div>
-
-        <div class="stat">
-
-            <div class="stat-label">Минимум 24H</div>
-
-            <div id="low" class="stat-value">—</div>
-
-        </div>
-
-    </div>
-
-    <div class="updated">
-
-        <div class="dot"></div>
-
-        <span id="updated-time">—</span>
-
-    </div>
-
+<section id="detail" hidden>
+<div class="detail-header"><button class="detail-back" onclick="closeDetail()" aria-label="Назад">‹</button><img id="detail-logo" class="detail-logo" alt=""><div><div id="detail-name" class="detail-name"></div><div id="detail-symbol" class="detail-symbol"></div></div></div>
+<div id="detail-price" class="detail-price">—</div><div id="detail-change" class="detail-change">—</div><div id="chart"></div>
+<div class="periods"><button class="period" data-period="1H" onclick="loadChart('1H')">1H</button><button class="period active" data-period="24H" onclick="loadChart('24H')">24H</button><button class="period" data-period="7D" onclick="loadChart('7D')">7D</button><button class="period" data-period="30D" onclick="loadChart('30D')">30D</button><button class="period" data-period="1Y" onclick="loadChart('1Y')">1Y</button></div>
+<div class="stats"><div class="stat"><div class="label">Максимум 24H</div><div id="high" class="stat-value">—</div></div><div class="stat"><div class="label">Минимум 24H</div><div id="low" class="stat-value">—</div></div></div>
+<div class="updated"><div class="dot"></div><span id="updated-time">—</span></div>
 </section>
 
 <script>
-
-const tg = window.Telegram?.WebApp;
-
-tg?.ready();
-
-tg?.expand();
-
-const ids = [
-
-    "bitcoin",
-
-    "ethereum",
-
-    "solana",
-
-    "tether",
-
-    "ripple",
-
-    "binancecoin",
-
-    "dogecoin",
-
-    "cardano",
-
-    "the-open-network",
-
-    "avalanche-2"
-
-];
-
-let market = [];
-
-let selectedCoin = null;
-
-let selectedPeriod = "24H";
-
-let requestNumber = 0;
-
-let chartController = null;
-
-const cache = new Map();
-
-function goBack() {
-
-    if (selectedCoin) {
-
-        closeDetail();
-
-    } else if (tg?.initData) {
-
-        tg.close();
-
-    } else {
-
-        history.back();
-
-    }
-
+const $=id=>document.getElementById(id), tg=window.Telegram?.WebApp;
+tg?.ready();tg?.expand();
+const ids=["bitcoin","ethereum","solana","tether","ripple","binancecoin","dogecoin","cardano","the-open-network","avalanche-2"];
+let market=[],tab="market",selectedCoin=null,selectedPeriod="24H",requestNumber=0,chartController=null;
+const cache=new Map();
+function safe(v){return String(v??"").replace(/[&<>"']/g,s=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[s]));}
+function fmt(n){return Number.isFinite(n)?n.toLocaleString("en-US",{maximumFractionDigits:n<1?6:2}):"—";}
+function money(n){return Number.isFinite(n)?"$"+fmt(n):"—";}
+function percent(n){return Number.isFinite(n)?(n>=0?"+":"")+n.toFixed(2)+"%":"—";}
+async function json(url,options){const r=await fetch(url,options);if(!r.ok)throw Error("API");return r.json();}
+function showTab(name){
+tab=name;$("coins").hidden=name!=="market";$("status").hidden=name!=="market";
+["analytics","converter","news"].forEach(id=>$(id).hidden=name!==id);
+document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.tab===name));window.scrollTo(0,0);
+if(name==="analytics")loadAnalytics();if(name==="converter"){calculate();loadFiat();}if(name==="news")loadNews();
 }
-
-function fmt(n) {
-
-    if (!Number.isFinite(n)) return "—";
-
-    return n.toLocaleString("en-US", {
-
-        maximumFractionDigits: n < 1 ? 6 : 2
-
-    });
-
+function goBack(){if(selectedCoin)closeDetail();else if(tab!=="market")showTab("market");else if(tg?.initData)tg.close();else history.back();}
+function miniGraph(values,color,id){
+if(!values||values.length<2)return "";const min=Math.min(...values),max=Math.max(...values),range=max-min||1;
+const points=values.map((v,i)=>`${i/(values.length-1)*120},${max===min?29:44-(v-min)/range*30}`).join(" ");
+return `<svg viewBox="0 0 125 58" width="100%"><defs><linearGradient id="g-${id}" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="${color}" stop-opacity=".22"/><stop offset="100%" stop-color="${color}" stop-opacity="0"/></linearGradient></defs><text x="123" y="9" text-anchor="end" font-size="8" fill="#899ab4">${fmt(max)}</text><text x="0" y="56" font-size="8" fill="#899ab4">${fmt(min)}</text><path d="M0 14 H125 M0 44 H125" stroke="#899ab4" stroke-dasharray="2 4" opacity=".18"/><polygon points="0,45 ${points} 120,45" fill="url(#g-${id})"/><polyline points="${points}" fill="none" stroke="${color}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 }
-
-function money(n) {
-
-    return Number.isFinite(n) ? "$" + fmt(n) : "—";
-
+async function update(){
+try{const data=await json("https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids="+ids.join(",")+"&sparkline=true&price_change_percentage=24h");if(!Array.isArray(data))throw Error("Data");market=data;
+$("coins").innerHTML=ids.map(id=>{const c=market.find(x=>x.id===id);if(!c)return "";const p=c.price_change_percentage_24h,color=!Number.isFinite(p)?"#8793a3":p>=0?"#35d5a0":"#ff647c";
+return `<div class="coin" data-id="${id}" role="button" tabindex="0"><img class="logo" src="${safe(c.image)}" alt=""><div class="symbol">${safe(c.symbol.toUpperCase())}</div><div class="graph">${miniGraph(c.sparkline_in_7d?.price?.slice(-25),color,id)}</div><div class="price">${money(c.current_price)}<div class="percent" style="color:${color}">${percent(p)}</div></div></div>`;}).join("");
+$("status").textContent="";if(selectedCoin)refreshDetail();if(tab==="analytics")renderHeatmap();updateCurrencyOptions();if(tab==="converter")calculate();
+}catch(e){$("status").textContent="Обновление недоступно";}
 }
-
-function safe(value) {
-
-    return String(value ?? "").replace(
-
-        /[&<>"']/g,
-
-        s => ({
-
-            "&": "&amp;",
-
-            "<": "&lt;",
-
-            ">": "&gt;",
-
-            '"': "&quot;",
-
-            "'": "&#39;"
-
-        }[s])
-
-    );
-
+$("coins").onclick=e=>{const row=e.target.closest(".coin");if(row)openDetail(row.dataset.id);};
+$("coins").onkeydown=e=>{const row=e.target.closest(".coin");if(row&&(e.key==="Enter"||e.key===" ")){e.preventDefault();openDetail(row.dataset.id);}};
+function refreshDetail(){const c=market.find(x=>x.id===selectedCoin);if(!c)return;$("detail-logo").src=c.image;$("detail-name").textContent=c.name;$("detail-symbol").textContent=c.symbol.toUpperCase()+" / USD";$("detail-price").textContent=money(c.current_price);$("high").textContent=money(c.high_24h);$("low").textContent=money(c.low_24h);const d=new Date(c.last_updated);$("updated-time").textContent=Number.isFinite(d.getTime())?d.toLocaleTimeString("ru-RU"):"—";}
+function openDetail(id){selectedCoin=id;refreshDetail();$("detail").hidden=false;$("detail").scrollTop=0;document.body.style.overflow="hidden";loadChart("24H");}
+function closeDetail(){requestNumber++;chartController?.abort();selectedCoin=null;$("detail").hidden=true;document.body.style.overflow="";}
+async function loadChart(period){
+if(!selectedCoin)return;selectedPeriod=period;const request=++requestNumber,id=selectedCoin;chartController?.abort();chartController=new AbortController();document.querySelectorAll(".period").forEach(b=>b.classList.toggle("active",b.dataset.period===period));refreshDetail();$("detail-change").textContent="—";$("chart").innerHTML='<div class="muted">Загрузка...</div>';
+const days={"1H":1,"24H":1,"7D":7,"30D":30,"1Y":365}[period],key=id+"-"+days;
+try{let entry=cache.get(key);if(!entry||Date.now()-entry.time>300000){const data=await json("https://api.coingecko.com/api/v3/coins/"+id+"/market_chart?vs_currency=usd&days="+days,{signal:chartController.signal});const prices=(data.prices||[]).filter(p=>Number.isFinite(p[0])&&Number.isFinite(p[1])).sort((a,b)=>a[0]-b[0]);if(prices.length<2)throw Error("Data");entry={prices,time:Date.now()};cache.set(key,entry);}
+let prices=entry.prices;if(period==="1H")prices=prices.filter(p=>p[0]>=Date.now()-3600000);if(request!==requestNumber||!selectedCoin)return;if(prices.length<2)throw Error("Data");drawChart(prices);
+}catch(e){if(request!==requestNumber)return;$("chart").innerHTML='<div class="muted">График временно недоступен.<br>Выберите период ещё раз.</div>';}
 }
-
-function graph(values, color, id) {
-
-    if (!values || values.length < 2) return "";
-
-    const min = Math.min(...values);
-
-    const max = Math.max(...values);
-
-    const range = max - min || 1;
-
-    const points = values.map((v,i) => {
-
-        const x = i / (values.length - 1) * 120;
-
-        const y = max === min
-
-            ? 29
-
-            : 44 - (v-min)/range*30;
-
-        return `${x},${y}`;
-
-    }).join(" ");
-
-    return `
-
-    <svg viewBox="0 0 125 58" width="100%">
-
-        <defs>
-
-            <linearGradient id="g-${id}"
-
-                x1="0%" y1="0%" x2="0%" y2="100%">
-
-                <stop offset="0%"
-
-                    stop-color="${color}" stop-opacity=".22"/>
-
-                <stop offset="100%"
-
-                    stop-color="${color}" stop-opacity="0"/>
-
-            </linearGradient>
-
-        </defs>
-
-        <text x="123" y="9" text-anchor="end"
-
-            fill="#899ab4" font-size="8">${fmt(max)}</text>
-
-        <text x="0" y="56"
-
-            fill="#899ab4" font-size="8">${fmt(min)}</text>
-
-        <path d="M0 14 H125 M0 44 H125"
-
-            stroke="#899ab4"
-
-            stroke-dasharray="2 4" opacity=".18"/>
-
-        <polygon points="0,45 ${points} 120,45"
-
-            fill="url(#g-${id})"/>
-
-        <polyline points="${points}"
-
-            fill="none" stroke="${color}"
-
-            stroke-width="1.6"
-
-            stroke-linecap="round"
-
-            stroke-linejoin="round"/>
-
-    </svg>`;
-
+function drawChart(prices){
+const vals=prices.map(p=>p[1]),min=Math.min(...vals),max=Math.max(...vals),first=vals[0],last=vals.at(-1),change=first?(last-first)/first*100:0,color=change>=0?"#29e0ad":"#ff647c",changeText=percent(change)+" · "+selectedPeriod;
+$("detail-change").textContent=changeText;$("detail-change").style.color=color;
+const padding=max===min?Math.max(Math.abs(max)*.0005,.00000001):(max-min)*.09,top=max+padding,bottom=min-padding,range=top-bottom,start=prices[0][0],end=prices.at(-1)[0];
+const pts=prices.map(p=>[4+(p[0]-start)/(end-start||1)*270,180-(p[1]-bottom)/range*160]),line=pts.map((p,i)=>`${i?"L":"M"}${p[0].toFixed(2)} ${p[1].toFixed(2)}`).join(" "),lp=pts.at(-1);
+let grid="",labels="";
+for(let i=0;i<4;i++){const y=20+i*160/3;grid+=`<line x1="4" x2="274" y1="${y}" y2="${y}" stroke="#27313b" stroke-dasharray="2 5"/><text x="283" y="${y+3}" font-size="8" fill="#697786">${fmt(top-i*range/3)}</text>`;const date=new Date(start+(end-start)*i/3),time=["1H","24H"].includes(selectedPeriod)?date.toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"}):date.toLocaleDateString("ru-RU",{day:"numeric",month:"short"});labels+=`<text x="${4+i*90}" y="207" text-anchor="${i===0?"start":i===3?"end":"middle"}" font-size="9" fill="#697786">${time}</text>`;}
+$("chart").innerHTML=`<svg id="price-svg" viewBox="0 0 350 220"><defs><linearGradient id="detail-fill" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="${color}" stop-opacity=".28"/><stop offset="100%" stop-color="${color}" stop-opacity="0"/></linearGradient></defs>${grid}<path d="${line} L${lp[0]} 180 L4 180 Z" fill="url(#detail-fill)"/><path d="${line}" fill="none" stroke="${color}" stroke-width="8" opacity=".07"/><path d="${line}" class="chart-line" pathLength="1" fill="none" stroke="${color}" stroke-width="1.9" stroke-linejoin="round"/><circle class="pulse" cx="${lp[0]}" cy="${lp[1]}" r="9" fill="${color}"/><circle cx="${lp[0]}" cy="${lp[1]}" r="3.5" fill="${color}"/>${labels}<g id="cross" visibility="hidden"><line id="cross-line" y1="20" y2="180" stroke="#8793a3" stroke-dasharray="3 4"/><circle id="cross-dot" r="4" fill="${color}" stroke="#fff"/></g></svg>`;
+const svg=$("price-svg");function inspect(e){const m=svg.getScreenCTM();if(!m)return;const point=svg.createSVGPoint();point.x=e.clientX;point.y=e.clientY;const loc=point.matrixTransform(m.inverse()),t=start+Math.max(0,Math.min(1,(loc.x-4)/270))*(end-start);let i=0;for(let j=1;j<prices.length;j++)if(Math.abs(prices[j][0]-t)<Math.abs(prices[i][0]-t))i=j;const p=pts[i];$("cross").setAttribute("visibility","visible");$("cross-line").setAttribute("x1",p[0]);$("cross-line").setAttribute("x2",p[0]);$("cross-dot").setAttribute("cx",p[0]);$("cross-dot").setAttribute("cy",p[1]);$("detail-price").textContent=money(prices[i][1]);$("detail-change").textContent=new Date(prices[i][0]).toLocaleString("ru-RU",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});}
+function restore(){$("cross").setAttribute("visibility","hidden");refreshDetail();$("detail-change").textContent=changeText;}
+svg.addEventListener("pointerdown",inspect);svg.addEventListener("pointermove",inspect);["pointerup","pointerleave","pointercancel"].forEach(n=>svg.addEventListener(n,restore));
 }
-
-async function update() {
-
-    const status = document.getElementById("status");
-
-    try {
-
-        const url =
-
-            "https://api.coingecko.com/api/v3/coins/markets"
-
-            + "?vs_currency=usd"
-
-            + "&ids=" + ids.join(",")
-
-            + "&sparkline=true"
-
-            + "&price_change_percentage=24h";
-
-        const response = await fetch(url);
-
-        if (!response.ok) throw new Error("API");
-
-        market = await response.json();
-
-        document.getElementById("coins").innerHTML =
-
-            ids.map(id => {
-
-                const c = market.find(x => x.id === id);
-
-                if (!c) return "";
-
-                const change = c.price_change_percentage_24h;
-
-                const color = change == null
-
-                    ? "#899ab4"
-
-                    : change >= 0 ? "#38d9a0" : "#ff647c";
-
-                const percent = change == null
-
-                    ? "—"
-
-                    : `${change >= 0 ? "+" : ""}${change.toFixed(2)}%`;
-
-                const values =
-
-                    c.sparkline_in_7d?.price?.slice(-25);
-
-                return `
-
-                <div class="coin" role="button"
-
-                    tabindex="0" data-id="${id}">
-
-                    <img class="logo"
-
-                        src="${safe(c.image)}" alt="${safe(c.symbol)}">
-
-                    <div class="symbol">
-
-                        ${safe(c.symbol.toUpperCase())}
-
-                    </div>
-
-                    <div class="graph">
-
-                        ${graph(values,color,id)}
-
-                    </div>
-
-                    <div class="price">
-
-                        ${money(c.current_price)}
-
-                        <div class="percent" style="color:${color}">
-
-                            ${percent}
-
-                        </div>
-
-                    </div>
-
-                </div>`;
-
-            }).join("");
-
-        status.textContent = "";
-
-        if (selectedCoin) refreshDetails();
-
-    } catch (error) {
-
-        status.textContent = "Обновление недоступно";
-
-    }
-
+let analyticsTime=0,analyticsLoading=false;
+function compact(n){return Number.isFinite(n)?"$"+new Intl.NumberFormat("en-US",{notation:"compact",maximumFractionDigits:2}).format(n):"—";}
+function renderHeatmap(){$("heatmap").innerHTML=market.filter(c=>Number.isFinite(c.price_change_percentage_24h)).map(c=>{const p=c.price_change_percentage_24h,a=.17+Math.min(Math.abs(p)/8,1)*.55,color=p>=0?`rgba(35,180,115,${a})`:`rgba(230,72,85,${a})`;return `<div class="heat" style="background:${color}">${safe(c.symbol.toUpperCase())}<span>${percent(p)}</span></div>`;}).join("")||'<div class="muted">Котировки недоступны</div>';}
+async function loadAnalytics(){
+renderHeatmap();if(analyticsLoading||Date.now()-analyticsTime<300000)return;analyticsLoading=true;
+try{const results=await Promise.allSettled([json("https://api.coingecko.com/api/v3/global"),json("https://api.alternative.me/fng/?limit=1")]);
+if(results[0].status==="fulfilled"){const d=results[0].value.data;$("cap").textContent=compact(d.total_market_cap?.usd);$("volume").textContent=compact(d.total_volume?.usd);const btc=d.market_cap_percentage?.btc,p=d.market_cap_change_percentage_24h_usd;$("dominance").textContent=Number.isFinite(btc)?btc.toFixed(1)+"%":"—";$("market-change").textContent=percent(p);$("market-change").style.color=Number.isFinite(p)?(p>=0?"#35d5a0":"#ff647c"):"#8793a3";}
+const n=results[1].status==="fulfilled"?Number(results[1].value.data?.[0]?.value):NaN;
+if(Number.isFinite(n)&&n>=0&&n<=100){const colors=["#e55b62","#e69a4e","#e4cb51","#83bd67","#35b983"];let arcs="";for(let i=0;i<5;i++){const a=Math.PI+i*Math.PI/5,b=Math.PI+(i+1)*Math.PI/5;arcs+=`<path d="M${150+108*Math.cos(a)} ${135+108*Math.sin(a)} A108 108 0 0 1 ${150+108*Math.cos(b)} ${135+108*Math.sin(b)}" fill="none" stroke="${colors[i]}" stroke-width="17"/>`;}const angle=Math.PI+Math.PI*n/100,label=n<=24?"Сильный страх":n<=44?"Страх":n<=55?"Нейтрально":n<=74?"Жадность":"Сильная жадность";$("fear").innerHTML=`<svg viewBox="0 0 300 160" width="100%">${arcs}<line x1="150" y1="135" x2="${150+91*Math.cos(angle)}" y2="${135+91*Math.sin(angle)}" stroke="#eef3ff" stroke-width="3" stroke-linecap="round"/><circle cx="150" cy="135" r="5" fill="#eef3ff"/><text x="24" y="155" fill="#8793a3" font-size="10">0</text><text x="260" y="155" fill="#8793a3" font-size="10">100</text></svg><div style="text-align:center;font-size:28px;font-weight:600;color:#eef3ff">${n} / 100</div><div style="text-align:center;margin-top:8px">${label}</div>`;}else{$("fear").textContent="Индекс временно недоступен";}
+analyticsTime=results.every(r=>r.status==="fulfilled")?Date.now():0;
+}catch(e){analyticsTime=0;}finally{analyticsLoading=false;}
 }
-
-document.getElementById("coins").addEventListener("click", e => {
-
-    const row = e.target.closest(".coin");
-
-    if (row) openDetail(row.dataset.id);
-
-});
-
-document.getElementById("coins").addEventListener("keydown", e => {
-
-    const row = e.target.closest(".coin");
-
-    if (row && (e.key === "Enter" || e.key === " ")) {
-
-        e.preventDefault();
-
-        openDetail(row.dataset.id);
-
-    }
-
-});
-
-function refreshDetails() {
-
-    const c = market.find(x => x.id === selectedCoin);
-
-    if (!c) return;
-
-    document.getElementById("detail-logo").src = c.image;
-
-    document.getElementById("detail-name").textContent = c.name;
-
-    document.getElementById("detail-symbol").textContent =
-
-        c.symbol.toUpperCase() + " / USD";
-
-    document.getElementById("detail-price").textContent =
-
-        money(c.current_price);
-
-    document.getElementById("high").textContent = money(c.high_24h);
-
-    document.getElementById("low").textContent = money(c.low_24h);
-
-    const date = new Date(c.last_updated);
-
-    document.getElementById("updated-time").textContent =
-
-        Number.isFinite(date.getTime())
-
-        ? date.toLocaleTimeString("ru-RU")
-
-        : "—";
-
-}
-
-function openDetail(id) {
-
-    selectedCoin = id;
-
-    refreshDetails();
-
-    document.getElementById("detail").classList.add("open");
-
-    document.getElementById("detail").scrollTop = 0;
-
-    document.body.style.overflow = "hidden";
-
-    loadChart("24H");
-
-}
-
-function closeDetail() {
-
-    requestNumber++;
-
-    chartController?.abort();
-
-    selectedCoin = null;
-
-    document.getElementById("detail").classList.remove("open");
-
-    document.body.style.overflow = "";
-
-}
-
-async function loadChart(period) {
-
-    if (!selectedCoin) return;
-
-    selectedPeriod = period;
-
-    const request = ++requestNumber;
-
-    const coinId = selectedCoin;
-
-    chartController?.abort();
-
-    chartController = new AbortController();
-
-    document.querySelectorAll(".period").forEach(button => {
-
-        button.classList.toggle(
-
-            "active", button.dataset.period === period
-
-        );
-
-    });
-
-    const chart = document.getElementById("chart");
-
-    chart.innerHTML =
-
-        '<div class="chart-status">Загрузка...</div>';
-
-    document.getElementById("detail-change").textContent = "—";
-
-    refreshDetails();
-
-    const days = {
-
-        "1H": 1,
-
-        "24H": 1,
-
-        "7D": 7,
-
-        "30D": 30,
-
-        "1Y": 365
-
-    }[period];
-
-    const key = coinId + "-" + days;
-
-    try {
-
-        let entry = cache.get(key);
-
-        if (!entry || Date.now() - entry.time > 300000) {
-
-            const url =
-
-                "https://api.coingecko.com/api/v3/coins/"
-
-                + coinId + "/market_chart"
-
-                + "?vs_currency=usd&days=" + days;
-
-            const response = await fetch(url, {
-
-                signal: chartController.signal
-
-            });
-
-            if (!response.ok) throw new Error("API");
-
-            const data = await response.json();
-
-            const prices = (data.prices || []).filter(p =>
-
-                Number.isFinite(p[0]) && Number.isFinite(p[1])
-
-            ).sort((a,b) => a[0] - b[0]);
-
-            if (prices.length < 2) throw new Error("No data");
-
-            entry = {prices, time: Date.now()};
-
-            cache.set(key, entry);
-
-        }
-
-        let prices = entry.prices;
-
-        if (period === "1H") {
-
-            prices = prices.filter(p =>
-
-                p[0] >= Date.now() - 3600000
-
-            );
-
-        }
-
-        if (request !== requestNumber || !selectedCoin) return;
-
-        if (prices.length < 2) throw new Error("No data");
-
-        drawChart(prices);
-
-    } catch (error) {
-
-        if (request !== requestNumber) return;
-
-        chart.innerHTML =
-
-            '<div class="chart-status">'
-
-            + 'График временно недоступен.<br>'
-
-            + 'Попробуйте выбрать период ещё раз.'
-
-            + '</div>';
-
-    }
-
-}
-
-function drawChart(prices) {
-
-    const chart = document.getElementById("chart");
-
-    const values = prices.map(p => p[1]);
-
-    const min = Math.min(...values);
-
-    const max = Math.max(...values);
-
-    const first = values[0];
-
-    const last = values[values.length - 1];
-
-    const change = first ? (last-first)/first*100 : 0;
-
-    const color = change >= 0 ? "#29e0ad" : "#ff647c";
-
-    const changeEl = document.getElementById("detail-change");
-
-    changeEl.style.color = color;
-
-    changeEl.textContent =
-
-        `${change >= 0 ? "+" : ""}${change.toFixed(2)}%`
-
-        + " · " + selectedPeriod;
-
-    const padding = max === min
-
-        ? Math.max(Math.abs(max)*.0005, .00000001)
-
-        : (max-min)*.09;
-
-    const topValue = max + padding;
-
-    const bottomValue = min - padding;
-
-    const range = topValue - bottomValue;
-
-    const startTime = prices[0][0];
-
-    const endTime = prices[prices.length-1][0];
-
-    const x = t =>
-
-        4 + (t-startTime)/(endTime-startTime || 1)*270;
-
-    const y = v =>
-
-        180-(v-bottomValue)/range*160;
-
-    const points = prices.map(p => [x(p[0]),y(p[1])]);
-
-    const line = points.map((p,i) =>
-
-        `${i ? "L" : "M"}${p[0].toFixed(2)} ${p[1].toFixed(2)}`
-
-    ).join(" ");
-
-    const end = points[points.length-1];
-
-    const area = line
-
-        + ` L${end[0]} 180 L${points[0][0]} 180 Z`;
-
-    let grid = "";
-
-    for (let i=0; i<4; i++) {
-
-        const gy = 20+i*160/3;
-
-        const value = topValue-i*range/3;
-
-        grid += `
-
-        <line x1="4" x2="274" y1="${gy}" y2="${gy}"
-
-            stroke="#27313b" stroke-dasharray="2 5"/>
-
-        <text x="283" y="${gy+3}"
-
-            fill="#697786" font-size="8">${fmt(value)}</text>`;
-
-    }
-
-    function timeLabel(t) {
-
-        const date = new Date(t);
-
-        if (selectedPeriod === "1H" ||
-
-            selectedPeriod === "24H") {
-
-            return date.toLocaleTimeString("ru-RU", {
-
-                hour:"2-digit", minute:"2-digit"
-
-            });
-
-        }
-
-        return date.toLocaleDateString("ru-RU", {
-
-            day:"numeric", month:"short"
-
-        });
-
-    }
-
-    let labels = "";
-
-    for (let i=0; i<4; i++) {
-
-        const t = startTime+(endTime-startTime)*i/3;
-
-        labels += `
-
-        <text x="${4+i*90}" y="207"
-
-            text-anchor="${i===0 ? "start" : i===3 ? "end" : "middle"}"
-
-            fill="#697786" font-size="9">${timeLabel(t)}</text>`;
-
-    }
-
-    chart.innerHTML = `
-
-    <svg id="price-svg" viewBox="0 0 350 220"
-
-        aria-label="История цены">
-
-        <defs>
-
-            <linearGradient id="detail-fill"
-
-                x1="0%" y1="0%" x2="0%" y2="100%">
-
-                <stop offset="0%"
-
-                    stop-color="${color}" stop-opacity=".28"/>
-
-                <stop offset="100%"
-
-                    stop-color="${color}" stop-opacity="0"/>
-
-            </linearGradient>
-
-        </defs>
-
-        ${grid}
-
-        <path class="chart-area" d="${area}"
-
-            fill="url(#detail-fill)"/>
-
-        <path d="${line}" fill="none"
-
-            stroke="${color}" stroke-width="8"
-
-            opacity=".07" stroke-linejoin="round"/>
-
-        <path class="chart-line"
-
-            pathLength="1"
-
-            d="${line}" fill="none"
-
-            stroke="${color}" stroke-width="1.9"
-
-            stroke-linecap="round"
-
-            stroke-linejoin="round"/>
-
-        <circle class="pulse"
-
-            cx="${end[0]}" cy="${end[1]}"
-
-            r="9" fill="${color}"/>
-
-        <circle cx="${end[0]}" cy="${end[1]}"
-
-            r="3.5" fill="${color}"/>
-
-        ${labels}
-
-        <g id="crosshair" visibility="hidden">
-
-            <line id="cross-line"
-
-                y1="20" y2="180" stroke="#8793a3"
-
-                stroke-dasharray="3 4"/>
-
-            <circle id="cross-dot"
-
-                r="4" fill="${color}" stroke="#fff"/>
-
-        </g>
-
-    </svg>`;
-
-    const svg = document.getElementById("price-svg");
-
-    function inspect(event) {
-
-        const matrix = svg.getScreenCTM();
-
-        if (!matrix) return;
-
-        const point = svg.createSVGPoint();
-
-        point.x = event.clientX;
-
-        point.y = event.clientY;
-
-        const local = point.matrixTransform(matrix.inverse());
-
-        const targetTime = startTime
-
-            + Math.max(0,Math.min(1,(local.x-4)/270))
-
-            * (endTime-startTime);
-
-        let index = 0;
-
-        for (let i=1; i<prices.length; i++) {
-
-            if (Math.abs(prices[i][0]-targetTime) <
-
-                Math.abs(prices[index][0]-targetTime)) {
-
-                index = i;
-
-            }
-
-        }
-
-        const p = points[index];
-
-        document.getElementById("crosshair")
-
-            .setAttribute("visibility","visible");
-
-        const crossLine = document.getElementById("cross-line");
-
-        crossLine.setAttribute("x1",p[0]);
-
-        crossLine.setAttribute("x2",p[0]);
-
-        const dot = document.getElementById("cross-dot");
-
-        dot.setAttribute("cx",p[0]);
-
-        dot.setAttribute("cy",p[1]);
-
-        document.getElementById("detail-price").textContent =
-
-            money(prices[index][1]);
-
-        changeEl.textContent =
-
-            new Date(prices[index][0]).toLocaleString("ru-RU", {
-
-                day:"numeric",
-
-                month:"short",
-
-                hour:"2-digit",
-
-                minute:"2-digit"
-
-            });
-
-    }
-
-    function restore() {
-
-        document.getElementById("crosshair")
-
-            .setAttribute("visibility","hidden");
-
-        refreshDetails();
-
-        changeEl.textContent =
-
-            `${change >= 0 ? "+" : ""}${change.toFixed(2)}%`
-
-            + " · " + selectedPeriod;
-
-    }
-
-    svg.addEventListener("pointerdown", inspect);
-
-    svg.addEventListener("pointermove", inspect);
-
-    svg.addEventListener("pointerleave", restore);
-
-    svg.addEventListener("pointerup", restore);
-
-    svg.addEventListener("pointercancel", restore);
-
-}
-
-update();
-
-setInterval(update,60000);
-
+const fiat={USD:1};let fiatTime=0,fiatDate="",fiatLoading=false;
+function updateCurrencyOptions(){const currencies=[...new Set(["USDT","USD","AMD","RUB","EUR",...market.map(c=>c.symbol.toUpperCase())])];["from","to"].forEach(id=>{const old=$(id).value||(id==="from"?"USDT":"AMD");$(id).innerHTML=currencies.map(c=>`<option value="${safe(c)}">${safe(c)}</option>`).join("");$(id).value=currencies.includes(old)?old:"USD";});}
+function usdRate(c){return Object.prototype.hasOwnProperty.call(fiat,c)?fiat[c]:market.find(x=>x.symbol.toUpperCase()===c)?.current_price;}
+function precision(n){return n.toLocaleString("en-US",{maximumSignificantDigits:10});}
+function calculate(){const a=$("from").value,b=$("to").value,amount=$("amount").valueAsNumber,x=usdRate(a),y=usdRate(b);if(!Number.isFinite(x)||!Number.isFinite(y)||x<=0||y<=0){$("result").textContent="—";$("rate").textContent="Курс временно недоступен";$("fiat-date").textContent="";return;}const r=x/y;$("result").textContent=Number.isFinite(amount)&&amount>=0&&Number.isFinite(amount*r)?precision(amount*r):"—";$("rate").textContent=`1 ${a} = ${precision(r)} ${b}`;$("fiat-date").textContent=[a,b].some(c=>["AMD","RUB","EUR"].includes(c))&&fiatDate?"Справочные курсы · "+fiatDate:"";}
+function swap(){const a=$("from").value;$("from").value=$("to").value;$("to").value=a;calculate();}
+async function loadFiat(){if(fiatLoading||Date.now()-fiatTime<3600000)return;fiatLoading=true;try{const data=await json("https://api.frankfurter.dev/v2/rates?base=USD&quotes=AMD,RUB,EUR");const dates=[];data.forEach(i=>{if(Number.isFinite(i.rate)&&i.rate>0&&["AMD","RUB","EUR"].includes(i.quote)){fiat[i.quote]=1/i.rate;if(i.date)dates.push(i.date);}});fiatDate=dates.sort()[0]||"";fiatTime=Date.now();}catch(e){fiatTime=0;}finally{fiatLoading=false;calculate();}}
+updateCurrencyOptions();$("amount").oninput=calculate;$("from").onchange=calculate;$("to").onchange=calculate;
+let articles=[],newsFilter="ALL",newsTime=0,newsLoading=false;
+function filterNews(f){newsFilter=f;document.querySelectorAll("[data-filter]").forEach(b=>b.classList.toggle("active",b.dataset.filter===f));renderNews();}
+function tags(t){const a=[];if(/bitcoin|биткоин|\bbtc\b/i.test(t))a.push("BTC");if(/ethereum|эфириум|эфир|\beth\b/i.test(t))a.push("ETH");if(/\bton\b|\bgram\b|toncoin|тонкоин/i.test(t))a.push("TON");return a;}
+function safeURL(v){try{const u=new URL(v);return ["https:","http:"].includes(u.protocol)?u.href:"";}catch(e){return "";}}
+function renderNews(){const list=articles.filter(a=>newsFilter==="ALL"||a.tags.includes(newsFilter));if(!list.length){$("news-list").innerHTML=newsLoading?"Загрузка...":'Нет доступных новостей.<br><button class="retry" onclick="loadNews(true)">Обновить</button>';return;}
+$("news-list").innerHTML=list.map(a=>{const d=new Date(a.date),time=Number.isFinite(d.getTime())?d.toLocaleString("ru-RU",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"";return `<a class="article" href="${safe(a.url)}" target="_blank" rel="noopener noreferrer"><div class="article-top"><span class="green">${safe(a.tags.join(" · ")||"Рынок")}</span><span>${safe(time)}</span></div><div class="article-title">${safe(a.title)}</div><div class="article-bottom"><span>${safe(a.source)}</span><span>↗</span></div></a>`;}).join("");
+$("news-list").querySelectorAll("a").forEach(a=>a.onclick=e=>{if(tg?.initData&&typeof tg.openLink==="function"){e.preventDefault();tg.openLink(a.href);}});}
+async function loadNews(force=false){if(newsLoading)return;if(!force&&articles.length&&Date.now()-newsTime<900000){renderNews();return;}newsLoading=true;renderNews();
+try{const feeds=[["https://forklog.com/feed/","ForkLog"],["https://news.google.com/rss/search?q="+encodeURIComponent("криптовалюта Bitcoin Ethereum")+"&hl=ru&gl=RU&ceid=RU:ru","Google News"]];const results=await Promise.allSettled(feeds.map(async ([url,source])=>{const data=await json("https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(url));if(data.status!=="ok")throw Error("Feed");return data.items.map(i=>{const title=new DOMParser().parseFromString(i.title||"","text/html").body.textContent.trim();return {title,source,date:i.pubDate,url:safeURL(i.link),tags:tags(title)};});}));const fresh=results.filter(r=>r.status==="fulfilled").flatMap(r=>r.value).filter(a=>a.title&&a.url);if(fresh.length){articles=[...new Map(fresh.map(a=>[a.title,a])).values()].sort((a,b)=>new Date(b.date)-new Date(a.date));newsTime=Date.now();}}catch(e){}finally{newsLoading=false;renderNews();}}
+update();setInterval(()=>{update();if(tab==="analytics")loadAnalytics();if(tab==="converter")loadFiat();if(tab==="news")loadNews();},60000);
 </script>
-</script>
-
 </body>
 </html>
-</body>
 
-</html>
 
