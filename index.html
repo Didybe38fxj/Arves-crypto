@@ -16,11 +16,7 @@
 
 <style>
 
-* {
-
-    box-sizing: border-box;
-
-}
+* { box-sizing: border-box; }
 
 body {
 
@@ -30,15 +26,7 @@ body {
 
     color: #eef3ff;
 
-    background: radial-gradient(
-
-        ellipse at top,
-
-        #203c60,
-
-        #080d19 65%
-
-    );
+    background: radial-gradient(ellipse at top, #203c60, #080d19 65%);
 
     background-attachment: fixed;
 
@@ -46,11 +34,7 @@ body {
 
 }
 
-#coins {
-
-    padding: 18px 12px 100px;
-
-}
+#coins { padding: 18px 12px 100px; }
 
 .coin {
 
@@ -72,7 +56,13 @@ body {
 
     box-shadow: 0 4px 18px rgba(0,0,0,.15);
 
+    cursor: pointer;
+
+    transition: transform .18s;
+
 }
+
+.coin:active { transform: scale(.98); }
 
 .logo {
 
@@ -152,11 +142,7 @@ button {
 
     border-radius: 14px;
 
-    background: linear-gradient(
-
-        135deg, #243b58, #162338
-
-    );
+    background: linear-gradient(135deg,#243b58,#162338);
 
     color: white;
 
@@ -182,6 +168,344 @@ button {
 
 }
 
+#detail {
+
+    display: none;
+
+    position: fixed;
+
+    inset: 0;
+
+    z-index: 100;
+
+    overflow-y: auto;
+
+    background: radial-gradient(
+
+        ellipse at top,
+
+        #192735,
+
+        #0c1016 55%
+
+    );
+
+    padding: 24px 18px max(40px, env(safe-area-inset-bottom));
+
+}
+
+#detail.open {
+
+    display: block;
+
+    animation: appear .25s ease-out;
+
+}
+
+@keyframes appear {
+
+    from { opacity: 0; transform: translateY(12px); }
+
+    to { opacity: 1; transform: translateY(0); }
+
+}
+
+.detail-header {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 12px;
+
+}
+
+.detail-back {
+
+    width: 38px;
+
+    height: 38px;
+
+    padding: 0;
+
+    border: 0;
+
+    background: rgba(255,255,255,.05);
+
+    font-size: 28px;
+
+    color: #a3adbb;
+
+}
+
+.detail-logo {
+
+    width: 44px;
+
+    height: 44px;
+
+    border-radius: 50%;
+
+}
+
+.detail-name {
+
+    font-size: 21px;
+
+    font-weight: 600;
+
+}
+
+.detail-symbol {
+
+    color: #8793a3;
+
+    font-size: 12px;
+
+    margin-top: 3px;
+
+}
+
+.detail-price {
+
+    margin-top: 34px;
+
+    font-size: clamp(28px, 8vw, 38px);
+
+    font-weight: 600;
+
+    letter-spacing: -1px;
+
+    font-variant-numeric: tabular-nums;
+
+}
+
+.detail-change {
+
+    font-size: 14px;
+
+    margin-top: 8px;
+
+}
+
+#chart {
+
+    position: relative;
+
+    width: 100%;
+
+    min-height: 220px;
+
+    margin: 24px 0 10px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    touch-action: pan-y;
+
+}
+
+#chart svg {
+
+    display: block;
+
+    width: 100%;
+
+    overflow: visible;
+
+}
+
+.chart-status {
+
+    color: #8793a3;
+
+    font-size: 13px;
+
+    text-align: center;
+
+}
+
+.chart-line {
+
+    stroke-dasharray: 1;
+
+    stroke-dashoffset: 1;
+
+    animation: draw .85s ease forwards;
+
+}
+
+@keyframes draw {
+
+    to { stroke-dashoffset: 0; }
+
+}
+
+.chart-area {
+
+    animation: fade .9s ease;
+
+}
+
+@keyframes fade {
+
+    from { opacity: 0; }
+
+    to { opacity: 1; }
+
+}
+
+.pulse {
+
+    transform-box: fill-box;
+
+    transform-origin: center;
+
+    animation: pulse 2s infinite;
+
+}
+
+@keyframes pulse {
+
+    0%,100% { opacity: .10; transform: scale(1); }
+
+    50% { opacity: .28; transform: scale(1.35); }
+
+}
+
+.periods {
+
+    display: flex;
+
+    gap: 5px;
+
+    margin-bottom: 25px;
+
+}
+
+.period {
+
+    flex: 1;
+
+    width: auto;
+
+    padding: 12px 0;
+
+    background: transparent;
+
+    border: 1px solid transparent;
+
+    border-radius: 10px;
+
+    color: #8793a3;
+
+    font-size: 13px;
+
+    font-weight: 600;
+
+    transition: .2s;
+
+}
+
+.period.active {
+
+    background: rgba(41,224,173,.09);
+
+    border-color: rgba(41,224,173,.12);
+
+    color: #35d5a0;
+
+}
+
+.stats {
+
+    display: grid;
+
+    grid-template-columns: 1fr 1fr;
+
+    gap: 10px;
+
+    border-top: 1px solid #222a33;
+
+    padding-top: 20px;
+
+}
+
+.stat {
+
+    background: #151b23;
+
+    border: 1px solid rgba(255,255,255,.025);
+
+    border-radius: 14px;
+
+    padding: 16px 12px;
+
+}
+
+.stat-label {
+
+    color: #8793a3;
+
+    font-size: 11px;
+
+    margin-bottom: 9px;
+
+}
+
+.stat-value {
+
+    font-size: 16px;
+
+    font-weight: 600;
+
+    font-variant-numeric: tabular-nums;
+
+}
+
+.updated {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 7px;
+
+    color: #697786;
+
+    font-size: 11px;
+
+    margin-top: 24px;
+
+}
+
+.dot {
+
+    width: 6px;
+
+    height: 6px;
+
+    border-radius: 50%;
+
+    background: #29e0ad;
+
+    box-shadow: 0 0 9px #29e0ad;
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    * { animation: none !important; }
+
+    .chart-line { stroke-dashoffset: 0; }
+
+}
+
 </style>
 
 </head>
@@ -197,6 +521,86 @@ button {
     <button onclick="goBack()">‹ Назад</button>
 
 </div>
+
+<section id="detail" aria-label="График криптовалюты">
+
+    <div class="detail-header">
+
+        <button class="detail-back"
+
+            onclick="closeDetail()" aria-label="Назад">‹</button>
+
+        <img id="detail-logo" class="detail-logo" alt="">
+
+        <div>
+
+            <div id="detail-name" class="detail-name"></div>
+
+            <div id="detail-symbol" class="detail-symbol"></div>
+
+        </div>
+
+    </div>
+
+    <div id="detail-price" class="detail-price">—</div>
+
+    <div id="detail-change" class="detail-change">—</div>
+
+    <div id="chart"></div>
+
+    <div class="periods">
+
+        <button class="period" data-period="1H"
+
+            onclick="loadChart('1H')">1H</button>
+
+        <button class="period active" data-period="24H"
+
+            onclick="loadChart('24H')">24H</button>
+
+        <button class="period" data-period="7D"
+
+            onclick="loadChart('7D')">7D</button>
+
+        <button class="period" data-period="30D"
+
+            onclick="loadChart('30D')">30D</button>
+
+        <button class="period" data-period="1Y"
+
+            onclick="loadChart('1Y')">1Y</button>
+
+    </div>
+
+    <div class="stats">
+
+        <div class="stat">
+
+            <div class="stat-label">Максимум 24H</div>
+
+            <div id="high" class="stat-value">—</div>
+
+        </div>
+
+        <div class="stat">
+
+            <div class="stat-label">Минимум 24H</div>
+
+            <div id="low" class="stat-value">—</div>
+
+        </div>
+
+    </div>
+
+    <div class="updated">
+
+        <div class="dot"></div>
+
+        <span id="updated-time">—</span>
+
+    </div>
+
+</section>
 
 <script>
 
@@ -230,9 +634,25 @@ const ids = [
 
 ];
 
+let market = [];
+
+let selectedCoin = null;
+
+let selectedPeriod = "24H";
+
+let requestNumber = 0;
+
+let chartController = null;
+
+const cache = new Map();
+
 function goBack() {
 
-    if (tg?.initData) {
+    if (selectedCoin) {
+
+        closeDetail();
+
+    } else if (tg?.initData) {
 
         tg.close();
 
@@ -256,6 +676,36 @@ function fmt(n) {
 
 }
 
+function money(n) {
+
+    return Number.isFinite(n) ? "$" + fmt(n) : "—";
+
+}
+
+function safe(value) {
+
+    return String(value ?? "").replace(
+
+        /[&<>"']/g,
+
+        s => ({
+
+            "&": "&amp;",
+
+            "<": "&lt;",
+
+            ">": "&gt;",
+
+            '"': "&quot;",
+
+            "'": "&#39;"
+
+        }[s])
+
+    );
+
+}
+
 function graph(values, color, id) {
 
     if (!values || values.length < 2) return "";
@@ -266,7 +716,7 @@ function graph(values, color, id) {
 
     const range = max - min || 1;
 
-    const points = values.map((v, i) => {
+    const points = values.map((v,i) => {
 
         const x = i / (values.length - 1) * 120;
 
@@ -274,7 +724,7 @@ function graph(values, color, id) {
 
             ? 29
 
-            : 44 - (v - min) / range * 30;
+            : 44 - (v-min)/range*30;
 
         return `${x},${y}`;
 
@@ -288,69 +738,41 @@ function graph(values, color, id) {
 
             <linearGradient id="g-${id}"
 
-                x1="0%" y1="0%"
-
-                x2="0%" y2="100%">
+                x1="0%" y1="0%" x2="0%" y2="100%">
 
                 <stop offset="0%"
 
-                    stop-color="${color}"
-
-                    stop-opacity=".22"/>
+                    stop-color="${color}" stop-opacity=".22"/>
 
                 <stop offset="100%"
 
-                    stop-color="${color}"
-
-                    stop-opacity="0"/>
+                    stop-color="${color}" stop-opacity="0"/>
 
             </linearGradient>
 
         </defs>
 
-        <text x="123" y="9"
+        <text x="123" y="9" text-anchor="end"
 
-            text-anchor="end"
-
-            fill="#899ab4"
-
-            font-size="8">
-
-            ${fmt(max)}
-
-        </text>
+            fill="#899ab4" font-size="8">${fmt(max)}</text>
 
         <text x="0" y="56"
 
-            fill="#899ab4"
-
-            font-size="8">
-
-            ${fmt(min)}
-
-        </text>
+            fill="#899ab4" font-size="8">${fmt(min)}</text>
 
         <path d="M0 14 H125 M0 44 H125"
 
             stroke="#899ab4"
 
-            stroke-dasharray="2 4"
+            stroke-dasharray="2 4" opacity=".18"/>
 
-            opacity=".18"/>
-
-        <polygon
-
-            points="0,45 ${points} 120,45"
+        <polygon points="0,45 ${points} 120,45"
 
             fill="url(#g-${id})"/>
 
-        <polyline
+        <polyline points="${points}"
 
-            points="${points}"
-
-            fill="none"
-
-            stroke="${color}"
+            fill="none" stroke="${color}"
 
             stroke-width="1.6"
 
@@ -382,35 +804,25 @@ async function update() {
 
         const response = await fetch(url);
 
-        if (!response.ok) {
+        if (!response.ok) throw new Error("API");
 
-            throw new Error("API unavailable");
-
-        }
-
-        const data = await response.json();
+        market = await response.json();
 
         document.getElementById("coins").innerHTML =
 
             ids.map(id => {
 
-                const c = data.find(x => x.id === id);
+                const c = market.find(x => x.id === id);
 
                 if (!c) return "";
 
-                const change =
-
-                    c.price_change_percentage_24h;
+                const change = c.price_change_percentage_24h;
 
                 const color = change == null
 
                     ? "#899ab4"
 
-                    : change >= 0
-
-                        ? "#38d9a0"
-
-                        : "#ff647c";
+                    : change >= 0 ? "#38d9a0" : "#ff647c";
 
                 const percent = change == null
 
@@ -424,33 +836,31 @@ async function update() {
 
                 return `
 
-                <div class="coin">
+                <div class="coin" role="button"
+
+                    tabindex="0" data-id="${id}">
 
                     <img class="logo"
 
-                        src="${c.image}"
-
-                        alt="${c.symbol}">
+                        src="${safe(c.image)}" alt="${safe(c.symbol)}">
 
                     <div class="symbol">
 
-                        ${c.symbol.toUpperCase()}
+                        ${safe(c.symbol.toUpperCase())}
 
                     </div>
 
                     <div class="graph">
 
-                        ${graph(values, color, id)}
+                        ${graph(values,color,id)}
 
                     </div>
 
                     <div class="price">
 
-                        $${fmt(c.current_price)}
+                        ${money(c.current_price)}
 
-                        <div class="percent"
-
-                            style="color:${color}">
+                        <div class="percent" style="color:${color}">
 
                             ${percent}
 
@@ -464,22 +874,537 @@ async function update() {
 
         status.textContent = "";
 
+        if (selectedCoin) refreshDetails();
+
     } catch (error) {
 
-        status.textContent =
-
-            "Обновление недоступно";
+        status.textContent = "Обновление недоступно";
 
     }
 
 }
 
+document.getElementById("coins").addEventListener("click", e => {
+
+    const row = e.target.closest(".coin");
+
+    if (row) openDetail(row.dataset.id);
+
+});
+
+document.getElementById("coins").addEventListener("keydown", e => {
+
+    const row = e.target.closest(".coin");
+
+    if (row && (e.key === "Enter" || e.key === " ")) {
+
+        e.preventDefault();
+
+        openDetail(row.dataset.id);
+
+    }
+
+});
+
+function refreshDetails() {
+
+    const c = market.find(x => x.id === selectedCoin);
+
+    if (!c) return;
+
+    document.getElementById("detail-logo").src = c.image;
+
+    document.getElementById("detail-name").textContent = c.name;
+
+    document.getElementById("detail-symbol").textContent =
+
+        c.symbol.toUpperCase() + " / USD";
+
+    document.getElementById("detail-price").textContent =
+
+        money(c.current_price);
+
+    document.getElementById("high").textContent = money(c.high_24h);
+
+    document.getElementById("low").textContent = money(c.low_24h);
+
+    const date = new Date(c.last_updated);
+
+    document.getElementById("updated-time").textContent =
+
+        Number.isFinite(date.getTime())
+
+        ? date.toLocaleTimeString("ru-RU")
+
+        : "—";
+
+}
+
+function openDetail(id) {
+
+    selectedCoin = id;
+
+    refreshDetails();
+
+    document.getElementById("detail").classList.add("open");
+
+    document.getElementById("detail").scrollTop = 0;
+
+    document.body.style.overflow = "hidden";
+
+    loadChart("24H");
+
+}
+
+function closeDetail() {
+
+    requestNumber++;
+
+    chartController?.abort();
+
+    selectedCoin = null;
+
+    document.getElementById("detail").classList.remove("open");
+
+    document.body.style.overflow = "";
+
+}
+
+async function loadChart(period) {
+
+    if (!selectedCoin) return;
+
+    selectedPeriod = period;
+
+    const request = ++requestNumber;
+
+    const coinId = selectedCoin;
+
+    chartController?.abort();
+
+    chartController = new AbortController();
+
+    document.querySelectorAll(".period").forEach(button => {
+
+        button.classList.toggle(
+
+            "active", button.dataset.period === period
+
+        );
+
+    });
+
+    const chart = document.getElementById("chart");
+
+    chart.innerHTML =
+
+        '<div class="chart-status">Загрузка...</div>';
+
+    document.getElementById("detail-change").textContent = "—";
+
+    refreshDetails();
+
+    const days = {
+
+        "1H": 1,
+
+        "24H": 1,
+
+        "7D": 7,
+
+        "30D": 30,
+
+        "1Y": 365
+
+    }[period];
+
+    const key = coinId + "-" + days;
+
+    try {
+
+        let entry = cache.get(key);
+
+        if (!entry || Date.now() - entry.time > 300000) {
+
+            const url =
+
+                "https://api.coingecko.com/api/v3/coins/"
+
+                + coinId + "/market_chart"
+
+                + "?vs_currency=usd&days=" + days;
+
+            const response = await fetch(url, {
+
+                signal: chartController.signal
+
+            });
+
+            if (!response.ok) throw new Error("API");
+
+            const data = await response.json();
+
+            const prices = (data.prices || []).filter(p =>
+
+                Number.isFinite(p[0]) && Number.isFinite(p[1])
+
+            ).sort((a,b) => a[0] - b[0]);
+
+            if (prices.length < 2) throw new Error("No data");
+
+            entry = {prices, time: Date.now()};
+
+            cache.set(key, entry);
+
+        }
+
+        let prices = entry.prices;
+
+        if (period === "1H") {
+
+            prices = prices.filter(p =>
+
+                p[0] >= Date.now() - 3600000
+
+            );
+
+        }
+
+        if (request !== requestNumber || !selectedCoin) return;
+
+        if (prices.length < 2) throw new Error("No data");
+
+        drawChart(prices);
+
+    } catch (error) {
+
+        if (request !== requestNumber) return;
+
+        chart.innerHTML =
+
+            '<div class="chart-status">'
+
+            + 'График временно недоступен.<br>'
+
+            + 'Попробуйте выбрать период ещё раз.'
+
+            + '</div>';
+
+    }
+
+}
+
+function drawChart(prices) {
+
+    const chart = document.getElementById("chart");
+
+    const values = prices.map(p => p[1]);
+
+    const min = Math.min(...values);
+
+    const max = Math.max(...values);
+
+    const first = values[0];
+
+    const last = values[values.length - 1];
+
+    const change = first ? (last-first)/first*100 : 0;
+
+    const color = change >= 0 ? "#29e0ad" : "#ff647c";
+
+    const changeEl = document.getElementById("detail-change");
+
+    changeEl.style.color = color;
+
+    changeEl.textContent =
+
+        `${change >= 0 ? "+" : ""}${change.toFixed(2)}%`
+
+        + " · " + selectedPeriod;
+
+    const padding = max === min
+
+        ? Math.max(Math.abs(max)*.0005, .00000001)
+
+        : (max-min)*.09;
+
+    const topValue = max + padding;
+
+    const bottomValue = min - padding;
+
+    const range = topValue - bottomValue;
+
+    const startTime = prices[0][0];
+
+    const endTime = prices[prices.length-1][0];
+
+    const x = t =>
+
+        4 + (t-startTime)/(endTime-startTime || 1)*270;
+
+    const y = v =>
+
+        180-(v-bottomValue)/range*160;
+
+    const points = prices.map(p => [x(p[0]),y(p[1])]);
+
+    const line = points.map((p,i) =>
+
+        `${i ? "L" : "M"}${p[0].toFixed(2)} ${p[1].toFixed(2)}`
+
+    ).join(" ");
+
+    const end = points[points.length-1];
+
+    const area = line
+
+        + ` L${end[0]} 180 L${points[0][0]} 180 Z`;
+
+    let grid = "";
+
+    for (let i=0; i<4; i++) {
+
+        const gy = 20+i*160/3;
+
+        const value = topValue-i*range/3;
+
+        grid += `
+
+        <line x1="4" x2="274" y1="${gy}" y2="${gy}"
+
+            stroke="#27313b" stroke-dasharray="2 5"/>
+
+        <text x="283" y="${gy+3}"
+
+            fill="#697786" font-size="8">${fmt(value)}</text>`;
+
+    }
+
+    function timeLabel(t) {
+
+        const date = new Date(t);
+
+        if (selectedPeriod === "1H" ||
+
+            selectedPeriod === "24H") {
+
+            return date.toLocaleTimeString("ru-RU", {
+
+                hour:"2-digit", minute:"2-digit"
+
+            });
+
+        }
+
+        return date.toLocaleDateString("ru-RU", {
+
+            day:"numeric", month:"short"
+
+        });
+
+    }
+
+    let labels = "";
+
+    for (let i=0; i<4; i++) {
+
+        const t = startTime+(endTime-startTime)*i/3;
+
+        labels += `
+
+        <text x="${4+i*90}" y="207"
+
+            text-anchor="${i===0 ? "start" : i===3 ? "end" : "middle"}"
+
+            fill="#697786" font-size="9">${timeLabel(t)}</text>`;
+
+    }
+
+    chart.innerHTML = `
+
+    <svg id="price-svg" viewBox="0 0 350 220"
+
+        aria-label="История цены">
+
+        <defs>
+
+            <linearGradient id="detail-fill"
+
+                x1="0%" y1="0%" x2="0%" y2="100%">
+
+                <stop offset="0%"
+
+                    stop-color="${color}" stop-opacity=".28"/>
+
+                <stop offset="100%"
+
+                    stop-color="${color}" stop-opacity="0"/>
+
+            </linearGradient>
+
+        </defs>
+
+        ${grid}
+
+        <path class="chart-area" d="${area}"
+
+            fill="url(#detail-fill)"/>
+
+        <path d="${line}" fill="none"
+
+            stroke="${color}" stroke-width="8"
+
+            opacity=".07" stroke-linejoin="round"/>
+
+        <path class="chart-line"
+
+            pathLength="1"
+
+            d="${line}" fill="none"
+
+            stroke="${color}" stroke-width="1.9"
+
+            stroke-linecap="round"
+
+            stroke-linejoin="round"/>
+
+        <circle class="pulse"
+
+            cx="${end[0]}" cy="${end[1]}"
+
+            r="9" fill="${color}"/>
+
+        <circle cx="${end[0]}" cy="${end[1]}"
+
+            r="3.5" fill="${color}"/>
+
+        ${labels}
+
+        <g id="crosshair" visibility="hidden">
+
+            <line id="cross-line"
+
+                y1="20" y2="180" stroke="#8793a3"
+
+                stroke-dasharray="3 4"/>
+
+            <circle id="cross-dot"
+
+                r="4" fill="${color}" stroke="#fff"/>
+
+        </g>
+
+    </svg>`;
+
+    const svg = document.getElementById("price-svg");
+
+    function inspect(event) {
+
+        const matrix = svg.getScreenCTM();
+
+        if (!matrix) return;
+
+        const point = svg.createSVGPoint();
+
+        point.x = event.clientX;
+
+        point.y = event.clientY;
+
+        const local = point.matrixTransform(matrix.inverse());
+
+        const targetTime = startTime
+
+            + Math.max(0,Math.min(1,(local.x-4)/270))
+
+            * (endTime-startTime);
+
+        let index = 0;
+
+        for (let i=1; i<prices.length; i++) {
+
+            if (Math.abs(prices[i][0]-targetTime) <
+
+                Math.abs(prices[index][0]-targetTime)) {
+
+                index = i;
+
+            }
+
+        }
+
+        const p = points[index];
+
+        document.getElementById("crosshair")
+
+            .setAttribute("visibility","visible");
+
+        const crossLine = document.getElementById("cross-line");
+
+        crossLine.setAttribute("x1",p[0]);
+
+        crossLine.setAttribute("x2",p[0]);
+
+        const dot = document.getElementById("cross-dot");
+
+        dot.setAttribute("cx",p[0]);
+
+        dot.setAttribute("cy",p[1]);
+
+        document.getElementById("detail-price").textContent =
+
+            money(prices[index][1]);
+
+        changeEl.textContent =
+
+            new Date(prices[index][0]).toLocaleString("ru-RU", {
+
+                day:"numeric",
+
+                month:"short",
+
+                hour:"2-digit",
+
+                minute:"2-digit"
+
+            });
+
+    }
+
+    function restore() {
+
+        document.getElementById("crosshair")
+
+            .setAttribute("visibility","hidden");
+
+        refreshDetails();
+
+        changeEl.textContent =
+
+            `${change >= 0 ? "+" : ""}${change.toFixed(2)}%`
+
+            + " · " + selectedPeriod;
+
+    }
+
+    svg.addEventListener("pointerdown", inspect);
+
+    svg.addEventListener("pointermove", inspect);
+
+    svg.addEventListener("pointerleave", restore);
+
+    svg.addEventListener("pointerup", restore);
+
+    svg.addEventListener("pointercancel", restore);
+
+}
+
 update();
 
-setInterval(update, 60000);
+setInterval(update,60000);
 
 </script>
 
 </body>
 
 </html>
+
